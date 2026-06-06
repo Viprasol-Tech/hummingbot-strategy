@@ -1,0 +1,77 @@
+########################################################
+###   Viprasol Tech — Pure Market Making config       ###
+###   For Hummingbot's built-in pure_market_making    ###
+###   strategy. Drop into hummingbot/conf/ and run    ###
+###   `import conf_pure_mm_viprasol` in the client.    ###
+########################################################
+
+template_version: 24
+strategy: pure_market_making
+
+# Exchange and trading pair the bot will quote on.
+exchange: binance_paper_trade
+market: BTC-USDT
+
+# Half-spread on each side of the reference price, as a percent.
+# 0.50 means quote 0.50% below mid (bid) and 0.50% above mid (ask).
+bid_spread: 0.50
+ask_spread: 0.50
+
+# Minimum spread (percent) below which active orders are cancelled.
+# Set to a negative number to disable.
+minimum_spread: -100.0
+
+# Seconds between order refresh cycles. Orders are cancelled and
+# re-proposed around the latest reference price on each tick.
+order_refresh_time: 30.0
+
+# Cancel and replace an order early if the reference price moves by
+# more than this percent before order_refresh_time elapses.
+order_refresh_tolerance_pct: 0.20
+
+# Base-asset amount per order (here, BTC per order).
+order_amount: 0.01
+
+# Order book levels per side and the spacing between them (percent).
+order_levels: 1
+order_level_amount: 0.0
+order_level_spread: 0.0
+
+# Inventory skew keeps your base/quote balance near a target.
+inventory_skew_enabled: true
+inventory_target_base_pct: 50.0
+inventory_range_multiplier: 1.0
+
+# Filled-order delay (seconds) before placing new orders after a fill.
+filled_order_delay: 15.0
+
+# Only place one side at a time (hang the opposite order).
+hanging_orders_enabled: false
+hanging_orders_cancel_pct: 10.0
+
+# Quote both sides every cycle.
+order_optimization_enabled: false
+ask_order_optimization_depth: 0.0
+bid_order_optimization_depth: 0.0
+
+# Price source: use this market's own order book for the mid price.
+price_source: current_market
+price_type: mid_price
+price_source_exchange: ''
+price_source_market: ''
+
+# Risk controls.
+take_if_crossed: false
+add_transaction_costs: true
+price_ceiling: -1.0
+price_floor: -1.0
+
+# Moving-price-band guards (disabled by default).
+moving_price_band_enabled: false
+price_ceiling_pct: 1.0
+price_floor_pct: -1.0
+price_band_refresh_time: 86400.0
+
+# Order placement / expiration.
+max_order_age: 1800.0
+order_override: {}
