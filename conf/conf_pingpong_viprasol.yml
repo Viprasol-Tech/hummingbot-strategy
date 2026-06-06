@@ -1,0 +1,84 @@
+########################################################
+###   Viprasol Tech - Ping-Pong + Inventory Skew      ###
+###   For Hummingbot's built-in pure_market_making    ###
+###   strategy. Drop into hummingbot/conf/ and run    ###
+###   `import conf_pingpong_viprasol` in the client.   ###
+###                                                    ###
+###   This variant leans on hanging orders + strong    ###
+###   inventory skew to approximate a one-side-at-a-    ###
+###   time "ping-pong" maker that mean-reverts its     ###
+###   position toward the target base percentage.      ###
+########################################################
+
+template_version: 24
+strategy: pure_market_making
+
+# Exchange and trading pair the bot will quote on.
+exchange: binance_paper_trade
+market: BTC-USDT
+
+# Slightly wider spreads than the plain config: ping-pong holds
+# inventory between legs, so demand more edge per round-trip.
+bid_spread: 0.60
+ask_spread: 0.60
+
+minimum_spread: -100.0
+
+# Refresh a touch slower so resting quotes have time to be hit before
+# being re-centred. Tighten the tolerance so we still chase fast moves.
+order_refresh_time: 45.0
+order_refresh_tolerance_pct: 0.15
+
+order_amount: 0.01
+
+# Single level per side; the ping-pong behaviour comes from hanging the
+# opposite order plus aggressive inventory skew, not from depth.
+order_levels: 1
+order_level_amount: 0.0
+order_level_spread: 0.0
+
+# Strong inventory skew is the core of the ping-pong behaviour: when a
+# buy fills and base inventory rises, the skew shrinks the next bid and
+# fattens the ask so the position is unwound on the opposite leg.
+inventory_skew_enabled: true
+inventory_target_base_pct: 50.0
+inventory_range_multiplier: 2.0
+
+# Wait a bit longer after a fill before re-quoting the opposite side.
+filled_order_delay: 20.0
+
+# Ping-pong: keep the unfilled (opposite) order resting as a "hanging"
+# order instead of cancelling it, so one side stays live while the
+# strategy waits for the other to be hit.
+hanging_orders_enabled: true
+hanging_orders_cancel_pct: 8.0
+
+# Optimise placement to the top of book so the resting side is
+# competitive while we wait for the round-trip to complete.
+order_optimization_enabled: true
+ask_order_optimization_depth: 0.0
+bid_order_optimization_depth: 0.0
+
+price_source: current_market
+price_type: mid_price
+price_source_exchange: ''
+price_source_market: ''
+
+# Risk controls -- never cross the book on a ping-pong, and account for
+# fees so the modelled edge is realistic.
+take_if_crossed: false
+add_transaction_costs: true
+price_ceiling: -1.0
+price_floor: -1.0
+
+# Moving-price-band guard ON: pause quoting if price runs outside a
+# +/- band, which protects the held inventory between legs.
+moving_price_band_enabled: true
+price_ceiling_pct: 3.0
+price_floor_pct: -3.0
+price_band_refresh_time: 3600.0
+
+# Expire any single order after 20 minutes so stale hanging legs are
+# eventually cleared.
+max_order_age: 1200.0
+order_override: {}

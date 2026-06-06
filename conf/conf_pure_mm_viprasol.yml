@@ -1,5 +1,5 @@
 ########################################################
-###   Viprasol Tech — Pure Market Making config       ###
+###   Viprasol Tech - Pure Market Making config       ###
 ###   For Hummingbot's built-in pure_market_making    ###
 ###   strategy. Drop into hummingbot/conf/ and run    ###
 ###   `import conf_pure_mm_viprasol` in the client.    ###
@@ -33,11 +33,14 @@ order_refresh_tolerance_pct: 0.20
 order_amount: 0.01
 
 # Order book levels per side and the spacing between them (percent).
-order_levels: 1
+# Two levels stacks a second, wider quote behind the first to capture
+# more of the book without over-committing inventory at the top.
+order_levels: 2
 order_level_amount: 0.0
-order_level_spread: 0.0
+order_level_spread: 0.30
 
-# Inventory skew keeps your base/quote balance near a target.
+# Inventory skew keeps your base/quote balance near a target by
+# up-weighting one side's size when you drift away from it.
 inventory_skew_enabled: true
 inventory_target_base_pct: 50.0
 inventory_range_multiplier: 1.0
