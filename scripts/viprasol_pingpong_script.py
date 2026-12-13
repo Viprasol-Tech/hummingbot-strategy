@@ -89,6 +89,8 @@ class ViprasolPingPongMarketMaking(ScriptStrategyBase):
         self.create_timestamp: float = 0.0
         # The side we are currently quoting. Start by buying inventory.
         self.phase: TradeType = TradeType.BUY
+        # Reference price the resting quote was built from.
+        self._quote_ref_price: Decimal = ZERO
         self._order_birth: dict[str, float] = {}
         self._start_value: Decimal | None = None
         self._kill_switch_tripped: bool = False
@@ -123,6 +125,7 @@ class ViprasolPingPongMarketMaking(ScriptStrategyBase):
         proposal = self.create_proposal(ref_price)
         adjusted = self.adjust_proposal_to_budget(proposal)
         self.place_orders(adjusted)
+        self._quote_ref_price = ref_price
         self.create_timestamp = self.order_refresh_time + self.current_timestamp
 
     def _should_refresh(self, ref_price: Decimal) -> bool:
@@ -132,12 +135,11 @@ class ViprasolPingPongMarketMaking(ScriptStrategyBase):
 
     def _reference_drift(self, ref_price: Decimal) -> Decimal:
         active = self.get_active_orders(connector_name=self.exchange)
-        if not active or ref_price <= ZERO:
+        if not active or ref_price <= ZERO or self._quote_ref_price <= ZERO:
             return ZERO
-        quoted = active[0].price
-        if quoted <= ZERO:
-            return ZERO
-        return abs(ref_price - quoted) / quoted
+        # Measure against the price we quoted from, not the order price: the
+        # order always sits a full spread away from the reference price.
+        return abs(ref_price - self._quote_ref_price) / self._quote_ref_price
 
     # --- Inventory skew -------------------------------------------------------
     def _clamp_spread(self, spread: Decimal) -> Decimal:
